@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>art.nekyia.DesktopPreview</string>
+    <key>CFBundleName</key><string>NEKYIA Preview</string>
+    <key>CFBundleDisplayName</key><string>NEKYIA Preview</string>
+    <key>CFBundleExecutable</key><string>NekyiaDesktop</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>Desktop.icns</string>
+    <key>CFBundleShortVersionString</key><string>2.0.0</string>
+    <key>CFBundleVersion</key><string>21</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>Доступ к проектам, которые ты открываешь в терминале.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>Доступ к файлам, которые ты выбираешь для работы в терминале.</string>
+</dict>
+</plist>

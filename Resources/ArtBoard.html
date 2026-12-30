@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; frame-src about:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#f5f5f6;font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:hidden;user-select:none;cursor:grab;height:100vh}
+body[data-sky=grid]{background:#0b0b0d radial-gradient(#222225 .7px,transparent .8px) 0 0/20px 20px}
+#night,#night canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#night.quiet{opacity:.2}
+body:has(#room:not([hidden])) :is(main,#empty,#actions,#box){opacity:0;pointer-events:none}
+#empty{background:radial-gradient(ellipse closest-side,#000 53%,transparent);padding-block:24px}
+figcaption em{font:12px ui-monospace,Menlo,monospace}
+figcaption span{font-weight:500}
+main,figure,figcaption,#box{position:absolute;top:0;left:0;transform-origin:0 0;margin:0}
+figure{cursor:crosshair;background:#000;outline:1px solid #1d1d1e}
+figcaption{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#c8c8cd;height:34px;cursor:grab;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+figcaption span{overflow:hidden;text-overflow:ellipsis;flex:1}
+button{font:inherit;background:none;border:0;color:#c8c8cd;padding:4px 8px;cursor:pointer;border-radius:6px;min-height:28px}
+button:hover,button.on{background:#101011;color:#f5f5f6}
+button:active:not(:disabled){background:#242426;color:#f5f5f6}
+button:focus-visible{outline:1px solid #f5f5f6;outline-offset:2px}
+button svg{width:16px;height:16px;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.5}
+em{font-style:normal;color:#929296}iframe,img,pre{display:block;margin:0;border:0;width:100%;height:100%;pointer-events:none;object-fit:contain;overflow:hidden}
+pre{color:#f5f5f6;font:24px/1.5 -apple-system,sans-serif;padding:32px;white-space:pre-wrap;overflow-wrap:anywhere}
+.live iframe{pointer-events:auto}.live{outline:1px solid #c8c8cd}
+#box{pointer-events:none;outline:1px solid #fff;box-shadow:0 0 0 2px #0008;z-index:2}
+#box i{width:6px;height:6px;position:absolute;background:white;border:1px solid #101010}
+#box i:nth-child(1){left:-3px;top:-3px}#box i:nth-child(2){right:-3px;top:-3px}#box i:nth-child(3){left:-3px;bottom:-3px}#box i:nth-child(4){right:-3px;bottom:-3px}
+#empty,#hint,#toast{position:absolute;text-align:center;pointer-events:none}
+#empty{top:45%;left:10%;width:80%;line-height:1.75;color:#a6a6ab}#empty b{display:block;color:#f5f5f6;font-weight:600;font-size:17px;margin-bottom:8px}
+#hint{font-size:12px;left:50%;bottom:12px;transform:translateX(-50%);color:#a6a6ab;background:#000;border:1px solid #1d1d1e;border-radius:6px;padding:6px 9px;white-space:nowrap}
+#toast{background:#131315;color:#f5f5f6;border:1px solid #202022;border-radius:6px;padding:9px 15px;top:22px;left:50%;transform:translateX(-50%);max-width:80%;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body.busy *{cursor:grabbing!important;pointer-events:none!important}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/*STUDIO_CSS*/
+/*LIBRARY_CSS*/
+</style>
+<body>
+<div id="night" aria-hidden="true"><canvas id="stars"></canvas><canvas id="trace"></canvas></div>
+<nav class="studio" id="actions" aria-label="Работы"></nav>
+<section class="studio" id="room" hidden></section>
+<main></main>
+<div id="empty"><b>Холст проекта</b><span id="emptyHelp">Попроси агента показать идею здесь<br>или перетащи изображение из Finder.</span></div>
+<div id="box" hidden><i></i><i></i><i></i><i></i></div>
+<div id="hint" hidden>Обведи фрагмент · Тяни за фон для сдвига · За название для переноса</div>
+<div id="toast" hidden></div>
+<script>
+'use strict'
+const LANG_EN = /*PRISM_LANG_EN*/false
+const L=(ru,en)=>LANG_EN?en:ru
+document.documentElement.lang=LANG_EN?'en':'ru'
+const $=s=>document.querySelector(s),mk=t=>document.createElement(t)
+const send=(op,value=null)=>window.webkit.messageHandlers.prismArt.postMessage({op,value})
+$('#actions').setAttribute('aria-label',L('Работы','Works'))
+$('#empty b').textContent=L('Холст проекта','Project canvas')
+$('#emptyHelp').innerHTML=L('Попроси агента показать идею здесь<br>или перетащи изображение из Finder.','Ask the agent to show an idea here<br>or drag an image from Finder.')
+$('#hint').textContent=L('Обведи фрагмент · Тяни за фон для сдвига · За название для переноса','Drag to select a region · Drag background to pan · Drag title to move')
+const receipts=new Set(),cards=new Map(),plane=$('main'),box=$('#box')
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+let x=0,y=0,z=1,selection=null,gesture=null,manual=false,progress=false,toastID,live=null
+const state={positions:{}}
+const drawn=new WeakMap()
+let paintFrame=0,pendingPaint=false,pendingSave=false,planeTf='',skyAt='',boxKey=''
+/*SKY_JS*/
+function persist(cameraOnly=false){
+ pendingSave=false;settleFrame()
+ const view=library.snapshot()
+ if(cameraOnly&&manual){
+  send('camera',{board:state.library.active,x,y,z,focus:view.focus||''})
+  return
+ }
+ const data=JSON.stringify({...state,x,y,z,manual})
+ if(data.length<=2000000)send('layout',data)
+}
+function info(t){
+ clearTimeout(toastID);$('#toast').hidden=false;$('#toast').textContent=t
+ toastID=setTimeout(()=>$('#toast').hidden=true,3200)
+}
+function validView(v){
+ return v&&[v.x,v.y,v.z].every(Number.isFinite)&&Math.abs(v.x)<=1e9&&Math.abs(v.y)<=1e9&&v.z>=.025&&v.z<=6
+}
+function restore(s,camera){
+ if(!s)return
+ try{
+ const obj=JSON.parse(s)
+ if(typeof obj.positions==='object'&&obj.positions)state.positions=obj.positions
+ if(validView(obj)){x=obj.x;y=obj.y;z=obj.z;manual=!!obj.manual}
+ library.restore(obj.library,camera)
+ }catch{}
+}
+function highlight(){
+ const hidden=!selection||progress
+ if(box.hidden!==hidden)box.hidden=hidden
+ if(hidden)return
+ const {a,u,v,w,h}=selection
+ const l=x+(a.p.x+u)*z,t=y+(a.p.y+v)*z,W=w*z,H=h*z,key=l+','+t+','+W+','+H
+ if(key===boxKey)return
+ boxKey=key
+ box.style.left=l+'px';box.style.top=t+'px';box.style.width=W+'px';box.style.height=H+'px'
+}
+function frameCards(items){
+ const X=Math.min(...items.map(a=>a.p.x)),Y=Math.min(...items.map(a=>a.p.y))
+ const w=Math.max(...items.map(a=>a.p.x+a.width))-X,h=Math.max(...items.map(a=>a.p.y+a.height))-Y
+ z=clamp(Math.min((innerWidth-78)/w,(innerHeight-136)/h),.025,2)
+ x=(innerWidth-w*z)/2-X*z;y=(innerHeight-h*z)/2-Y*z
+ manual=true
+}
+function settleFrame(){
+ if(paintFrame&&!pendingPaint&&!pendingSave){cancelAnimationFrame(paintFrame);paintFrame=0}
+}
+function runFrame(){
+ paintFrame=0
+ const draw=pendingPaint,save=pendingSave
+ pendingPaint=false;pendingSave=false
+ if(draw)paint()
+ if(save)persist(true)
+}
+function queueFrame(save=false){
+ pendingPaint=true
+ // A panel can close before its next paint. Send the last camera in this
+ // turn unless a full snapshot or a synchronous flush already covered it.
+ if(save&&!pendingSave){
+  pendingSave=true
+  queueMicrotask(()=>{if(pendingSave)persist(true)})
+ }
+ if(!paintFrame)paintFrame=requestAnimationFrame(runFrame)
+}
+function flush(){
+ if(paintFrame)cancelAnimationFrame(paintFrame)
+ runFrame()
+}
+function paint(){
+ const onBoard=$('#room').hidden,list=library.displayed()
+ // Frame once, only when the board is visible. Subsequent arrivals keep this camera.
+ if(!manual&&onBoard&&!gesture&&!progress&&list.size&&innerWidth>78&&innerHeight>136){
+  const items=[...list],latest=items.at(-1)
+  frameCards(items)
+  if(z<.38||latest.width*z<155||latest.height*z<105)frameCards([latest])
+  library.initialFocus(latest)
+ }
+ const planeTransform='translate('+x+'px,'+y+'px) scale('+z+')'
+ if(planeTransform!==planeTf){plane.style.transform=planeTransform;planeTf=planeTransform}
+ if(document.body.dataset.sky==='grid'){
+  const at=x+'px '+y+'px'
+  if(at!==skyAt){document.body.style.backgroundPosition=at;skyAt=at}
+ }
+ // Keep all board cards in their original order for fit, search and selection.
+ // Outside the existing preview margin, skip label layout until re-entry.
+ const right=innerWidth+240,bottom=innerHeight+240,cull=cards.size>10
+ for(const a of list){
+  const visible=a.p.x*z+x<right&&(a.p.x+a.width)*z+x>-240&&a.p.y*z+y<bottom&&(a.p.y+a.height)*z+y>-240
+  if(a===live&&(!visible||!onBoard))activate(null,onBoard)
+  let cached=drawn.get(a)
+  if(!cached)drawn.set(a,cached={x:NaN,y:NaN,z:NaN,width:NaN})
+  if(cached.x!==a.p.x||cached.y!==a.p.y){
+   cached.x=a.p.x;cached.y=a.p.y
+   a.el.style.transform='translate('+cached.x+'px,'+cached.y+'px)'
+  }
+  if(!visible&&cull){
+   if(!a.offscreen){
+    a.offscreen=true
+    a.label.style.visibility='hidden'
+    if(a.el.lastElementChild.matches('.art'))a.el.lastElementChild.remove()
+   }
+   continue
+  }
+  if(a.offscreen||cached.z!==z||cached.width!==a.width){
+   a.offscreen=false
+   const style=a.label.style
+   style.transform='translateY(-100%) scale('+(1/z)+')'
+   style.transformOrigin='bottom left'
+   style.width=a.width*z+'px';style.height=Math.min(34,z*80)+'px'
+   a.label.classList.toggle('compact',a.width*z<208)
+   style.visibility=a.width*z<90||z*80<16?'hidden':'visible'
+   cached.z=z;cached.width=a.width
+  }
+  if(visible&&onBoard&&!a.el.lastElementChild.matches('.art'))mount(a,a===live)
+ }
+ if(!gesture)night.sync()
+ library.observe()
+ highlight()
+ const percent=Math.round(z*100)
+ if(state.percent!==percent){send('zoom',percent);state.percent=percent}
+ pendingPaint=false
+ settleFrame()
+}
+function setZoom(v,u=innerWidth/2,w=innerHeight/2){
+ v=clamp(v,.025,6);x=u-(u-x)*v/z;y=w-(w-y)*v/z;z=v;manual=true
+}
+function zoom(v,u=innerWidth/2,w=innerHeight/2,batch=false){
+ if(!$('#room').hidden||gesture||progress)return
+ setZoom(v,u,w)
+ if(batch){queueFrame(true);return}
+ paint();persist(true)
+}
+function fit(id){
+ if(!$('#room').hidden||gesture||progress)return
+ $('#toast').hidden=true
+ if(id&&studio.reviewTargets.has(id))id=studio.reviewTargets.get(id)
+ if(id&&!library.reveal(cards.get(id))){
+  paint();persist();info(L('Работа не найдена на досках','Work not found on the boards'));return
+ }
+ const list=id?[cards.get(id)]:[...library.displayed()]
+ if(list.length)frameCards(list)
+ paint();persist()
+}
+function mount(a,run=false){return artPreview.mount(a,run)}
+function activate(a,notify=true){
+ if(a&&(a.kind!=='html'||!library.visible(a)||!$('#room').hidden))return
+ if(live&&live!==a){
+  live.el.classList.remove('live');live.play.classList.remove('on')
+  live.el.querySelector('.art')?.remove()
+  if(library.visible(live)&&$('#room').hidden)mount(live)
+ }
+ live=a||null;night.sync()
+ if(notify)send('interactive',a?.id??'')
+ if(a){
+  library.pick(a)
+  a.el.classList.add('live');a.play.classList.add('on')
+  if(!a.el.querySelector('iframe')){
+   a.el.querySelector('.art')?.remove()
+   mount(a,true)
+  }
+  a.el.querySelector('iframe')?.focus({preventScroll:true})
+  info(L('Ввод в макете · Esc вернёт клавиатуру в терминал','Typing in the design · Esc returns the keyboard to the terminal'))
+ }
+}
+function create(c){
+ const a={...c,el:mk('figure'),label:mk('figcaption'),p:{x:0,y:0},offscreen:false},n=cards.size
+ const num=mk('em'),label=mk('span'),fitButton=mk('button')
+ num.textContent=String(n+1).padStart(2,'0');label.textContent=c.title;label.title=c.title
+ a.label.append(num,label)
+ if(a.kind==='html'){
+  a.play=mk('button');a.play.title=L('Клик по макету включает ввод. Esc возвращает в терминал','Click the design to type. Esc returns to the terminal')
+  a.play.innerHTML='<svg viewBox="0 0 20 20"><path d="M5 3L16 10 5 17Z"/></svg>'
+  a.play.onclick=()=>{activate(live===a?null:a);persist()};a.label.append(a.play)
+ }
+ fitButton.innerHTML='<svg viewBox="0 0 20 20"><path d="M3 9V3H9M17 11V17H11M3 3 17 17"/></svg>'
+ fitButton.title=L('Приблизить работу','Zoom to work');fitButton.onclick=()=>{fit(a.id);activate(null)}
+ a.label.append(fitButton);a.el.append(a.label);a.el.item=a
+ Object.assign(a.el.style,{width:c.width+'px',height:c.height+'px'})
+ cards.set(c.id,a);studio.decorate(a);library.decorate(a,label)
+}
+function update(batch,focus,unseen){
+ const fresh=[]
+ for(const c of batch)if(!receipts.has(c.id)){
+  receipts.add(c.id);fresh.push(c.id)
+  if(!studio.receive(c))create(c)
+ }
+ library.receive(fresh,unseen)
+ studio.refresh()
+ if(focus&&$('#room').hidden&&!gesture&&!progress)fit(focus)
+ else {paint();persist()}
+}
+function clearBox(){selection=null;highlight()}
+function point(e){return {x:(e.clientX-x)/z,y:(e.clientY-y)/z}}
+function stop(){
+ flush()
+ if(gesture?.mode==='pan')persist(true)
+ gesture=null;document.body.classList.remove('busy');night.sync()
+}
+window.onpointerdown=e=>{
+ if(e.button!==0||e.ctrlKey||gesture||progress||!$('#room').hidden||e.target.closest('button,.studio'))return
+ flush()
+ const a=e.target.closest('figure')?.item
+ if(live)activate(null,false)
+ if(a&&(e.shiftKey||e.metaKey)){
+  e.preventDefault();clearBox();library.pick(a,true);send('interactive','');persist();return
+ }
+ library.pick(a)
+ const mode=!a?'pan':e.target.closest('figcaption')?'move':'select'
+ if(mode!=='select'||a.kind!=='html')send('interactive','')
+ gesture={mode,a,point:point(e),u:e.clientX,v:e.clientY,x,y,prev:{...a?.p}}
+ night.sync();document.body.setPointerCapture(e.pointerId)
+ if(mode==='select')clearBox()
+ else document.body.classList.add('busy')
+}
+window.onpointermove=e=>{
+ if(!gesture)return
+ const g=gesture,dx=e.clientX-g.u,dy=e.clientY-g.v,a=g.a
+ if(g.mode==='pan'){
+  const nx=g.x+dx,ny=g.y+dy
+  manual=true
+  if(x!==nx||y!==ny){x=nx;y=ny;queueFrame()}
+ }
+ else if(g.mode==='move'){
+  const nx=g.prev.x+dx/z,ny=g.prev.y+dy/z
+  manual=true
+  if(a.p.x!==nx||a.p.y!==ny){a.p.x=nx;a.p.y=ny;queueFrame()}
+ }
+ else{
+  if(Math.hypot(dx,dy)>=5)g.dragged=true
+  const u=clamp(g.point.x-a.p.x,0,a.width),v=clamp(g.point.y-a.p.y,0,a.height)
+  const X=clamp(point(e).x-a.p.x,0,a.width),Y=clamp(point(e).y-a.p.y,0,a.height)
+  selection={a,u:Math.min(u,X),v:Math.min(v,Y),w:Math.abs(X-u),h:Math.abs(Y-v)}
+  highlight()
+ }
+}
+window.onpointerup=e=>{
+ const g=gesture;stop()
+ if(!g)return
+ if(g.mode!=='pan')persist()
+ library.observe()
+ if(g.mode!=='select')return
+ if(g.a.kind==='html'&&Math.hypot(e.clientX-g.u,e.clientY-g.v)<5&&!g.dragged){
+  clearBox();send('discard');activate(g.a);return
+ }
+ if(g.a.kind==='html')send('interactive','')
+ if(!selection||selection.w*z<5||selection.h*z<5){clearBox();send('discard');return}
+ const s=selection
+ box.hidden=true;$('#hint').hidden=true;$('#toast').hidden=true;progress=true;document.body.classList.add('cropping');night.sync()
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  send('crop',{id:s.a.id,x:x+(s.a.p.x+s.u)*z,y:y+(s.a.p.y+s.v)*z,w:s.w*z,h:s.h*z})
+ }))
+}
+function cropped(){progress=false;document.body.classList.remove('cropping');night.sync();highlight();library.observe();$('#hint').hidden=false}
+window.onpointercancel=()=>{if(gesture)send('interactive','');stop()};window.onblur=stop;document.body.onlostpointercapture=stop
+window.addEventListener('pagehide',stop)
+window.addEventListener('wheel',e=>{
+ if(!$('#room').hidden||e.target.closest('.studio'))return
+ e.preventDefault();if(progress||gesture)return
+ if(e.ctrlKey||e.metaKey||e.altKey)setZoom(z*Math.exp(-e.deltaY*.008),e.clientX,e.clientY)
+ else{x-=e.deltaX;y-=e.deltaY;manual=true}
+ queueFrame(true)
+},{passive:false})
+window.onresize=paint
+window.ondragover=e=>{
+ e.preventDefault(); e.dataTransfer.dropEffect='copy'
+}
+window.ondrop=async e=>{
+ e.preventDefault()
+ if(!e.isTrusted)return
+ for(const f of [...e.dataTransfer.files].slice(0,8)){
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(f.type)||f.size>25*1024*1024){
+   info(L('Перетащи PNG, JPEG, GIF или WebP до 25 МБ','Drop PNG, JPEG, GIF, or WebP up to 25 MB'));continue
+  }
+  const url=URL.createObjectURL(f)
+  try{
+   const img=new Image();img.src=url;await img.decode()
+   const c=mk('canvas'),ratio=Math.min(1,1800/Math.max(1,img.naturalWidth,img.naturalHeight))
+   c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio))
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+   if(!studio.image(c))send('reference',{title:f.name.slice(0,90),image:c.toDataURL('image/png')})
+  }catch(err){info(L('Не удалось прочитать изображение','Couldn\u2019t read the image'))}
+  finally{URL.revokeObjectURL(url)}
+ }
+}
+/*PREVIEW_JS*/
+/*LIBRARY_JS*/
+/*STUDIO_JS*/
+</script></body></html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEKYIA</title>
+<style>
+:root{color-scheme:dark;--muted:#a0a0a5;--line:#232325;--ease:cubic-bezier(.22,.65,.21,1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#000;color:#f6f6f7;font:14px -apple-system,BlinkMacSystemFont,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+button,input{appearance:none;background:none;color:inherit;border:none;font:inherit}
+button{cursor:pointer;font-weight:500;border-radius:8px;transition:color .15s,background-color .15s,transform .16s var(--ease)}
+button:active:not(:disabled){transform:scale(.975)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+svg.icon{height:16px;width:16px;flex:none;fill:currentColor}
+nav,aside,#back{position:absolute;z-index:2;top:33px;display:flex;align-items:center;gap:3px;color:#919196;font-size:13px}
+nav{right:27px}
+nav span{color:#464646;margin:0 1px}
+nav button,aside button,#back{padding:7px 9px}
+nav [aria-pressed=true]{color:#fff}
+aside,#back{left:27px}
+aside{color:#a5a5a8;letter-spacing:.04em;font-size:12px;gap:12px}
+aside span{padding-left:6px}
+#back svg.icon{height:12px;width:12px;margin-right:3px}
+main{min-height:100vh;display:grid;place-items:center;padding:68px 32px 48px}
+section{text-align:center;display:flex;align-items:center;flex-direction:column;width:100%;max-width:480px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,5.4vh,46px);font-weight:560;letter-spacing:-.027em;line-height:1.13}
+h2{font-size:32px;font-weight:570;letter-spacing:-.024em}
+p{font-size:15px;color:var(--muted);line-height:1.45;letter-spacing:-.012em;margin-top:10px;text-wrap:balance}
+.sky{width:min(59vw,68vh,560px);transform:translateX(-1.68%);margin:0 0 clamp(18px,4.6vh,44px);pointer-events:none}
+.sky svg{display:block;width:100%;overflow:visible}
+#intro{margin-top:-24px;max-width:640px}
+#intro p{font-size:18px;margin-top:9px;letter-spacing:-.018em}
+#intro .name{margin:clamp(28px,6vh,54px) 0 22px;width:272px}
+input{width:100%;padding:9px 0 11px;border-bottom:1px solid #383838;border-radius:0;font-size:15px;outline:none!important;text-align:center;user-select:text;-webkit-user-select:text;transition:border-color .18s}
+input:focus{border-color:#e6e6e6}
+input::placeholder{color:#95959b}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:#f6f6f6;color:#111;height:40px;padding:0 21px;border-radius:22px;font-size:14px;font-weight:570;letter-spacing:-.01em}
+.primary svg.icon{width:12px;height:12px}
+.secondary{color:var(--muted);padding:8px 12px;font-size:13px}
+#skip{margin-top:10px}
+#agents{text-align:left;align-items:stretch;max-width:496px}
+.row{display:flex;align-items:center;gap:14px}
+#agents .row:first-child{justify-content:space-between}
+#scan{display:grid;place-items:center;height:31px;width:31px;color:var(--muted)}
+#agents p{margin:7px 0 22px;font-size:14px;text-wrap:pretty}
+ul{list-style:none;margin:0;padding:0}
+li{min-height:clamp(46px,7.6vh,58px);border-bottom:1px solid var(--line)}
+#list:has(li:nth-child(7)) li{min-height:clamp(34px,5.8vh,48px)}
+li:first-child{border-top:1px solid var(--line)}
+li .icon{margin-left:3px}
+li svg.icon{width:19px;height:19px}
+li b{font-size:15px;letter-spacing:-.012em;font-weight:500}
+li span{font-size:13px;margin-left:auto;color:var(--muted)}
+li span.found{color:#e0e0e0}
+li button{font-size:13px;color:#f5f5f5;background:#1c1c1e;min-width:104px;padding:6px 10px}
+li button.info{color:#b2b2b5;background:transparent}
+#statusRow{min-height:44px;display:flex;align-items:center;gap:12px;margin:3px 0;color:#bebec3;font-size:13px;line-height:1.4}
+#statusText{flex:1;min-width:0;overflow-wrap:anywhere}
+#cancel{flex:none;padding:5px 8px;font-size:12px;color:#b2b2b5}
+footer{display:flex;justify-content:space-between;align-items:center}
+#more{padding-left:0}
+@media(max-height:620px){
+ main{padding:68px 32px 20px}
+ #agents p{margin-bottom:12px}
+}
+#start{max-width:360px}
+#start .sky{width:min(40vh,300px);margin-bottom:22px}
+#start h2{width:150%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#paths{margin:26px 0 12px;width:100%}
+#paths button{display:flex;align-items:center;width:100%;gap:14px;font-size:15px;padding:14px 13px;letter-spacing:-.01em}
+#paths svg.icon{height:18px;width:18px}
+#paths svg:last-child{margin-left:auto;color:#999;width:12px}
+@media(hover:hover) and (pointer:fine){
+ button:hover:not(:disabled){color:white}
+ .primary:hover:not(:disabled){color:#000;background:#dcdcdc}
+ #scan:hover:not(:disabled),#paths button:hover,#cancel:hover:not(:disabled){background:#151516}
+ li button:hover:not(:disabled){background:#303032}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes orbit{to{transform:rotate(1turn)}}
+ @keyframes pulse{0%,100%{opacity:.44}50%{opacity:1}}
+ @keyframes rise{from{opacity:0;transform:translateY(6px)}}
+ @keyframes appear{from{opacity:0;transform:scale(.955)}}
+ .orbiter{transform-origin:0 0;transform-box:view-box;animation:orbit var(--period) linear var(--start) infinite}
+ .orbiter.counter{animation-direction:reverse}
+ .twinkle{animation:pulse 5s ease-in-out infinite}
+ .arrive .sky svg{animation:appear .62s var(--ease) backwards}
+ .arrive h1{animation:rise .38s .09s var(--ease) backwards}
+ .arrive p{animation:rise .38s .14s var(--ease) backwards}
+ .changed{animation:rise .18s var(--ease) backwards}
+ .arrive :is(.name,button){animation:rise .38s .18s var(--ease) backwards}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><!--marks--></defs></svg>
+<nav hidden><button id="en" lang="en">English</button><span>/</span><button id="ru" lang="ru">Русский</button></nav>
+<aside hidden><span id="demo"></span><button id="exit"></button></aside>
+<button id="back" hidden><svg class="icon"><use href="#i-prev"/></svg><span></span></button>
+<main hidden>
+<section id="intro" hidden>
+ <div class="sky"></div>
+ <h1></h1><p></p>
+ <label class="name"><input id="name" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+ <button id="begin" class="primary"><span></span><svg class="icon"><use href="#i-next"/></svg></button>
+ <button id="skip" class="secondary"></button>
+</section>
+<section id="agents" hidden>
+ <div class="row"><h2></h2><button id="scan"><svg class="icon"><use href="#i-reload"/></svg></button></div>
+ <p></p><ul id="list"></ul>
+ <div id="statusRow"><span id="statusText" role="status"></span><button id="cancel" class="secondary" hidden></button></div>
+ <footer><button id="more" class="secondary"></button>
+ <button id="next" class="primary"><span></span><svg class="icon"><use href="#i-next"/></svg></button></footer>
+</section>
+<section id="start" hidden>
+ <div class="sky"></div><h2></h2>
+ <div id="paths"></div>
+ <button id="overview" class="secondary"></button>
+ <div id="hint" role="status" style="height:1.6em;color:var(--muted);font-size:13px;margin-top:6px"></div>
+</section>
+</main>
+<script>
+'use strict'
+<!--galaxy-->
+const $=id=>document.getElementById(id)
+const one=selector=>document.querySelector(selector)
+const send=(action,fields={})=>window.webkit.messageHandlers.setup.postMessage({action,...fields})
+const text=(id,value)=>$(id).textContent=value
+const label=(selector,value)=>one(selector).textContent=value
+const icon=id=>{
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('class','icon')
+ svg.setAttribute('aria-hidden','true')
+ const use=document.createElementNS(svg.namespaceURI,'use')
+ use.setAttribute('href','#i-'+id)
+ svg.append(use)
+ return svg
+}
+let en=true, mode, step, items=[], busy=false, keyboard=false, previous='agents', failedId=null, cancelling=false, focusAgent=null
+const t=(a,b)=>en?a:b
+const name=()=>$('name').value.trim()
+function navigate(to){
+ if(busy&&step)return
+ const first=!step
+ if(to==='start')previous=step
+ focusAgent=null
+ step=to
+ $('back').hidden=to==='intro'||mode==='manage'
+ one('aside').hidden=mode!=='preview'||to!=='intro'
+ for(const id of ['intro','agents','start']){
+  const panel=$(id)
+  panel.hidden=id!==to
+  panel.className=first&&id==='intro'?'arrive':keyboard?'':'changed'
+ }
+ if(to==='start')paths()
+ $(busy?'cancel':to==='intro'?'name':to==='agents'?'next':'go-open').focus()
+}
+function finish(target){
+ if(busy)return
+ if(mode==='preview'){
+  if(step==='agents')navigate('start')
+  text('hint',t('Preview only. No project or terminal was opened.','Это демо. Проекты и терминалы не открываются.'))
+  return
+ }
+ if(mode==='welcome'){
+  // WebKit doesn't focus clicked buttons by default. Keep the return point for the native picker.
+  $(step==='agents'?'next':'go-'+target)?.focus()
+  send('finish',{target,name:name()})
+ }
+}
+function paths(){
+ text('hint','')
+ label('#start h2',name() ? t('You’re all set, ','Всё готово, ')+name()+'.' : t('Where shall we start?','С чего начнём?'))
+ const choices=[['open','open',t('Open a folder','Открыть папку')],['new','directory-add',t('Create a project','Создать проект')],
+                ['shell','terminal',t('Open folder in terminal…','Открыть папку в терминале…')],['examples','artboard',t('Explore NEKYIA','Посмотреть примеры')]]
+ $('paths').replaceChildren()
+ for(const [target,mark,title] of choices){
+  const b=document.createElement('button')
+  b.id='go-'+target
+  b.append(icon(mark),title,icon('next'))
+  b.onclick=()=>finish(target)
+  $('paths').append(b)
+ }
+ text('overview',mode==='preview'?t('Close preview','Закрыть демо'):t('Go to Overview','Перейти в обзор'))
+}
+function renderAgents(message){
+ const active=document.activeElement
+ const installed=items.some(item=>item.installed)
+ const sharedReason=!installed&&items[0]?.reason&&items.every(item=>!item.command&&item.reason===items[0].reason)
+  ?items[0].reason:''
+ const manage=mode==='manage'
+ label('#agents p',manage?t('Install or update agents with Homebrew.','Установка и обновление агентов через Homebrew.'):
+  installed?t('Choose a folder, then select an agent or a terminal. You can update agents later.','Выбери папку, затем агента или терминал. Обновить агентов можно позже.'):
+  t('Open a folder in a local terminal. You can add agents later in Settings → Agents.','Открой папку в локальном терминале. Добавить агентов можно позже в разделе «Настройки» → «Агенты».'))
+ label('#next span',manage?t('Done','Готово'):installed?t('Open a folder…','Открыть папку…'):t('Open folder in terminal…','Открыть папку в терминале…'))
+ $('next').dataset.target=installed?'open':'shell'
+ if(active&&active.dataset&&active.dataset.agent)focusAgent=active.dataset.agent
+ $('list').replaceChildren()
+ for(const item of items){
+  const row=document.createElement('li')
+  row.className='row'
+  const title=document.createElement('b'),state=document.createElement('span'),button=document.createElement('button')
+  title.textContent=item.title
+  state.textContent=item.installed?t('Installed','Установлен'):t('Not found','Не найден')
+  if(item.installed){
+   state.className='found'
+   state.title=t('Sign in inside the agent on first launch','Войди в аккаунт внутри агента при первом запуске')
+  }
+  row.append(icon('Agents/'+(item.id==='agy'?'antigravity':item.id)),title,state)
+  $('list').append(row)
+  if(sharedReason)continue
+  button.disabled=busy
+  button.dataset.agent=item.id
+  if(item.command){
+   button.textContent=item.id===failedId?t('Try again…','Повторить…'):item.installed?t('Update…','Обновить…'):t('Install…','Установить…')
+   button.title=item.command
+   button.onclick=()=>{button.focus();focusAgent=item.id;send('install',{id:item.id})}
+  }else{
+   button.textContent=t('Details','Подробнее')
+   button.className='info'
+   button.onclick=()=>{button.focus();text('statusText',item.reason||t('No action available.','Нет доступных действий.'))}
+  }
+  button.setAttribute('aria-label',button.textContent+' '+item.title)
+  row.append(button)
+ }
+ const cancel=$('cancel')
+ cancel.hidden=!(busy&&mode!=='preview')
+ cancel.disabled=busy&&cancelling
+ cancel.textContent=cancelling?t('Canceling…','Отмена…'):t('Cancel','Отмена')
+ text('statusText',message||(mode==='preview'?t('Preview only. Changes are disabled.','В деморежиме изменения отключены.'):
+  installed?t('Agents may ask you to sign in on first launch.','При первом запуске агент может попросить войти в аккаунт.'):sharedReason))
+ for(const id of ['scan','more','next','back','en','ru'])$(id).disabled=busy
+ if(busy&&!cancelling)cancel.focus()
+ const gone=!active||active===document.body||active===cancel||!active.isConnected
+ if(gone&&!busy&&step==='agents'){
+  const target=Array.from($('list').querySelectorAll('button')).find(b=>b.dataset.agent===(failedId||focusAgent))
+  if(target&&(failedId||manage||!installed))target.focus()
+  else $('next').focus()
+  focusAgent=null
+ }
+}
+function receive(page,english,agents,locked,status,failed,stopping){
+ mode=page;en=english;items=agents;busy=locked;failedId=failed||null;cancelling=!!stopping
+ document.documentElement.lang=en?'en':'ru'
+ one('main').hidden=false
+ one('nav').hidden=mode==='manage'
+ $('en').setAttribute('aria-pressed',String(en))
+ $('ru').setAttribute('aria-pressed',String(!en))
+ text('demo',t('Preview','Демо'))
+ text('exit',t('Close','Закрыть'))
+ label('#back span',t('Back','Назад'))
+ label('#intro h1',t('Welcome to NEKYIA.','Добро пожаловать в NEKYIA.'))
+ label('#intro p',t('A home for your agents.','Дом для твоих агентов.'))
+ $('name').placeholder=t('Your name (optional)','Твоё имя (необязательно)')
+ $('name').setAttribute('aria-label',$('name').placeholder)
+ label('#begin span',t('Continue','Продолжить'))
+ text('skip',t('Skip setup','Пропустить настройку'))
+ label('#agents h2',t('CLI agents','CLI-агенты'))
+ $('scan').title=t('Scan again','Проверить снова')
+ $('scan').setAttribute('aria-label',$('scan').title)
+ $('more').hidden=mode==='manage'
+ one('footer').style.justifyContent=mode==='manage'?'flex-end':'space-between'
+ text('more',t('More options','Другие варианты'))
+ one('#next svg').style.display=mode==='manage'?'none':''
+ renderAgents(status)
+ if(!step)navigate(mode==='manage'||busy?'agents':'intro')
+ else if(step==='start')paths()
+}
+window.receive=receive
+$('en').onclick=()=>send('language',{language:'en'})
+$('ru').onclick=()=>send('language',{language:'ru'})
+$('exit').onclick=()=>send('close')
+$('begin').onclick=()=>navigate('agents')
+$('skip').onclick=()=>navigate('start')
+$('scan').onclick=()=>{$('scan').focus();send('scan')}
+$('cancel').onclick=()=>{
+ if(!busy||cancelling||mode==='preview')return
+ cancelling=true
+ const b=$('cancel')
+ b.disabled=true
+ b.textContent=t('Canceling…','Отмена…')
+ send('cancel')
+}
+$('next').onclick=()=>mode==='manage'?send('close'):finish($('next').dataset.target)
+$('more').onclick=()=>navigate('start')
+$('back').onclick=()=>navigate(step==='agents'?'intro':previous)
+$('overview').onclick=()=>mode==='preview'?send('close'):finish('overview')
+document.addEventListener('pointerdown',()=>keyboard=false)
+document.addEventListener('keydown',e=>{
+ keyboard=true
+ if(e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return
+ if(e.repeat&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();return}
+ if(e.key==='Escape'&&busy){
+  if(mode!=='preview'){e.preventDefault();$('cancel').click()}
+  return
+ }
+ if(busy)return
+ if(e.key==='Escape'){
+  if(!$('back').hidden)$('back').click()
+  else if(mode!=='welcome')send('close')
+ }else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!e.repeat){
+  e.preventDefault()
+  $(step==='intro'?'begin':step==='agents'?'next':'go-open').click()
+ }
+})
+send('ready')
+</script>
+</body>
+</html>

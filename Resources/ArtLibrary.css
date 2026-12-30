@@ -1,0 +1,38 @@
+#boardTools,#boardMenu{position:absolute;z-index:4;display:flex;gap:5px}
+#boardTools{top:12px;left:12px;right:12px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+#boardTools button,#boardMenu{background:#000;box-shadow:0 0 0 1px #1d1d1e;color:#c8c8cd;border-radius:6px;pointer-events:auto}
+#boardTools button,#boardMenu button{max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:left;min-height:28px;font:500 13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#boardTools button{min-height:32px;padding:6px 11px}
+#boardTools button:hover{background:#101011;color:#f5f5f6}
+#boardTools button:active:not(:disabled){background:#242426;color:#f5f5f6}
+#boardTools button:nth-child(2){margin-left:auto}
+body:has(#room:not([hidden])) #boardTools,body.cropping #boardTools{display:none}
+#boardMenu{z-index:11;flex-direction:column;width:min(224px,100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:6px;gap:2px}
+#boardMenu button{flex:none;color:#c8c8cd}
+#boardMenu button:hover{background:#101011;color:#f5f5f6}
+#boardMenu button:active:not(:disabled){background:#242426;color:#f5f5f6}
+#boardMenu button.active{background:#19191b;color:#f5f5f6}
+#boardMenu .primary{color:#000;background:#f5f5f6}
+#boardMenu .primary:hover{background:#c8c8cd;color:#000}
+#boardMenu .danger{color:#f5f5f6}
+#boardMenu .divider{margin-top:5px;border-top:1px solid #202022;padding-top:5px}
+#boardMenu label,#boardMenu p{margin:5px;color:#a6a6ab;overflow-wrap:anywhere;font-size:12px}
+#boardMenu input{display:block;margin:7px 0 3px;background:#131315;color:#f5f5f6;border:1px solid #202022;border-radius:6px}
+#boardMenu input:focus{outline:1px solid #f5f5f6;outline-offset:2px}
+figure.chosen{outline:1.5px solid white}
+figure.pinned figcaption em:before{content:'◆';font-size:8px;color:white;margin-right:6px;vertical-align:2px}
+figcaption{gap:5px}
+figcaption button{padding:3px 5px;min-width:28px;min-height:28px}
+figcaption button:hover{background:#101011;color:#f5f5f6}
+figcaption button:active:not(:disabled){background:#242426}
+figcaption .cardMenu{letter-spacing:1px;font-size:12px}
+figcaption.compact :is(em,.rating){display:none}
+figcaption.compact{gap:1px}
+@media(max-width:490px){
+ #boardTools{left:8px;right:8px;top:8px}
+ #boardTools button{max-width:100%;white-space:nowrap}
+ #boardMenu{width:min(224px,calc(100vw - 16px))}
+}
+@media(prefers-reduced-motion:reduce){
+ #boardTools button,#boardMenu button,figcaption button{transition:none}
+}

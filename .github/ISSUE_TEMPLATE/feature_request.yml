@@ -1,0 +1,29 @@
+name: Feature request
+description: Describe a workflow NEKYIA could support better.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe one real task, including the relevant agent or tool. Use fictional project names.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: Where does the current workflow get in your way?
+      description: Include any workaround you use today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Give a short example that a developer could use to verify the change.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: What should keep working?
+      description: Mention any important shortcuts, running sessions, access limits or remote hosts.

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+test -t 0 && test -t 1
+echo FIXTURE_LINUX_TERMINAL
+sleep 2
+"$NEKYIA_WORKER_HOST" notify '{"type":"agent-turn-complete","input-messages":["You are a NEKYIA worker. Do not delegate."],"thread-id":"f1741f1e-21ca-46b8-b00a-e758c38c4297","last-assistant-message":"FIXTURE_LINUX_OK","usage":{"input":20,"cached":10,"output":8}}'
+cat

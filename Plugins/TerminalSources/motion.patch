@@ -1,0 +1,236 @@
+--- a/Terminal.swift
++++ b/Terminal.swift
+@@ -401,0 +402 @@
++    var motion = MotionPlane()
+--- a/MacTerminalView.swift
++++ b/MacTerminalView.swift
+@@ -105,0 +106 @@
++    var scrollDriver: ScrollDriver?
+@@ -655,0 +657 @@
++        if !enabled && scrollDriver != nil { cancelMotionScroll() }
+@@ -966,0 +969 @@
++        if window == nil { scrollDriver?.stop() }
+@@ -2477,0 +2481 @@
++        if scrollDriver != nil && newSize != frame.size { cancelMotionScroll() }
+@@ -2815,0 +2820 @@
++        if scrollDriver != nil { cancelMotionScroll() }
+@@ -3177 +3182 @@
+-        let row = Int((bounds.height - local.y) / cellDimension.height)
++        let row = Int((bounds.height - local.y + motionPosition.fraction) / cellDimension.height)
+@@ -3658 +3663 @@
+-            offset: frame.height - point.y,
++            offset: frame.height - point.y + terminal.motion.offset(row: displayBuffer.yDisp, alternate: terminal.isDisplayBufferAlternate),
+@@ -3848,0 +3854 @@
++        scrollDriver?.stop()
+@@ -4558 +4564 @@
+-    public override func scrollWheel(with event: NSEvent) {
++    open override func scrollWheel(with event: NSEvent) {
+@@ -4587,0 +4594 @@
++        if scrollRoute != .localScrollback { scrollDriver?.stop() }
+@@ -4600,0 +4608,5 @@
++        if scrollRoute == .localScrollback && handleMotionScroll(
++            delta: scaledDelta, height: cellHeight, precise: event.hasPreciseScrollingDeltas) {
++            scrollAccumulator.reset()
++            return
++        }
+--- a/AppleTerminalView.swift
++++ b/AppleTerminalView.swift
+@@ -5297,0 +5298,5 @@
++        scrollDriver?.stop()
++        applyMotionScroll(row: row, fraction: 0, notifyAccessibility: notifyAccessibility)
++    }
++
++    func applyMotionScroll(row: Int, fraction: CGFloat, notifyAccessibility: Bool) {
+@@ -5305,0 +5311,4 @@
++            let offset = targetRow < maxScrollback ? fraction : 0
++            let changed = terminal.motion.fraction != offset
++            terminal.motion.row = targetRow
++            terminal.motion.fraction = offset
+@@ -5307 +5316 @@
+-                return false
++                return changed
+--- a/TerminalSnapshot.swift
++++ b/TerminalSnapshot.swift
+@@ -423,0 +424,2 @@
++    var motion = MotionPlane()
++    var motionOffset: CGFloat = 0
+@@ -541,0 +544,2 @@
++        motion = terminal.motion
++        motionOffset = motion.offset(row: firstRow, alternate: terminal.isDisplayBufferAlternate)
+@@ -560 +564 @@
+-        let visibleCount = max(0, min(buffer.rows, buffer.lines.count - firstRow))
++        let visibleCount = max(0, min(buffer.rows + (motionOffset > 0 ? 1 : 0), buffer.lines.count - firstRow))
+--- a/MetalShaderSource.swift
++++ b/MetalShaderSource.swift
+@@ -46 +46,2 @@
+-                                     constant float2 &viewport [[buffer(1)]]) {
++                                     constant float2 &viewport [[buffer(1)]],
++                                     constant float &shiftY [[buffer(2)]]) {
+@@ -49 +50 @@
+-                        (v.position.y / viewport.y) * 2.0 - 1.0);
++                        ((v.position.y + shiftY) / viewport.y) * 2.0 - 1.0);
+@@ -59 +60,2 @@
+-                                          constant float2 &viewport [[buffer(1)]]) {
++                                          constant float2 &viewport [[buffer(1)]],
++                                     constant float &shiftY [[buffer(2)]]) {
+@@ -66 +68 @@
+-                        (position.y / viewport.y) * 2.0 - 1.0);
++                        ((position.y + shiftY) / viewport.y) * 2.0 - 1.0);
+@@ -111 +113,2 @@
+-                                      constant float2 &viewport [[buffer(1)]]) {
++                                      constant float2 &viewport [[buffer(1)]],
++                                     constant float &shiftY [[buffer(2)]]) {
+@@ -114 +117 @@
+-                        (v.position.y / viewport.y) * 2.0 - 1.0);
++                        ((v.position.y + shiftY) / viewport.y) * 2.0 - 1.0);
+@@ -123 +126,2 @@
+-                                           constant float2 &viewport [[buffer(1)]]) {
++                                           constant float2 &viewport [[buffer(1)]],
++                                     constant float &shiftY [[buffer(2)]]) {
+@@ -130 +134 @@
+-                        (position.y / viewport.y) * 2.0 - 1.0);
++                        ((position.y + shiftY) / viewport.y) * 2.0 - 1.0);
+--- a/MetalTerminalRenderer.swift
++++ b/MetalTerminalRenderer.swift
+@@ -1125,0 +1126 @@
++    private var cursorGlide = CursorGlide()
+@@ -1530,0 +1532,3 @@
++        var shiftY = Float((snapshot.motionOffset * scale).rounded())
++        encoder.setVertexBytes(&shiftY, length: MemoryLayout<Float>.size, index: 2)
++        snapshot.motion.observer?(.scroll(pixels: shiftY, overscan: snapshot.rows.count - snapshot.rowCount))
+@@ -1642,0 +1647,6 @@
++#if PRISM_OPTICS
++        OpticalFrame.copyIfObserved(drawable, commandBuffer)
++#endif
++#if NEKYIA_TERMINAL_BENCH
++        TerminalBenchFrame.observe(drawable, column: snapshot.cursor?.visualCol)
++#endif
+@@ -1981 +1988 @@
+-                          firstRow + min(snapshot.rowCount, snapshot.rows.count) - 1)
++                          firstRow + snapshot.rows.count - 1)
+@@ -4105,0 +4113 @@
++            cursorGlide = CursorGlide()
+@@ -4109,0 +4118 @@
++            cursorGlide = CursorGlide()
+@@ -4112,0 +4122 @@
++            cursorGlide = CursorGlide()
+@@ -4118,0 +4129 @@
++            cursorGlide = CursorGlide()
+@@ -4132 +4143,8 @@
+-        let x0 = lineOriginPx.x + CGFloat(cursor.visualCol) * cellWidthPx * doublePosition
++        let targetX = lineOriginPx.x + CGFloat(cursor.visualCol) * cellWidthPx * doublePosition
++        let mode: TerminalMotion = hasFocus && snapshot.yDisp == snapshot.yBase &&
++            snapshot.motionOffset == 0 ? snapshot.motion.mode : .direct
++        let x0 = cursorGlide.sample(x: targetX, row: cursorRow, width: cellWidthPx * doublePosition,
++                                    mode: mode, at: CACurrentMediaTime())
++        let moving = x0 != targetX
++        if moving { markPendingRedraw() }
++        snapshot.motion.observer?(.cursor(actual: x0, target: targetX))
+@@ -4138 +4156,2 @@
+-        let cursorColor = colorToSIMD(renderData.cursorColor)
++        var cursorColor = colorToSIMD(renderData.cursorColor)
++        if moving { cursorColor.w *= 0.64 }
+@@ -4195,0 +4215 @@
++        if moving { return (colorVertices, [], []) }
+--- a/AppleTerminalView.swift
++++ b/AppleTerminalView.swift
+@@ -286,0 +287 @@
++    var agentInk: UInt8 = 0
+@@ -682 +683,3 @@
+-        appearance = view.frameCaptureCache.appearance(for: view)
++        var capturedAppearance = view.frameCaptureCache.appearance(for: view)
++        capturedAppearance.agentInk = view.agentInkMode
++        appearance = capturedAppearance
+@@ -751,0 +755 @@
++    let agentInk: UInt8
+@@ -841 +845 @@
+-                ansiColors: ansiColors.map(TTColor.make(color:)),
++                ansiColors: appearance.agentInk != 0 ? ansiColors.map { AgentInk.native($0, mono: appearance.agentInk & 2 != 0) } : ansiColors.map(TTColor.make(color:)),
+@@ -878,0 +883 @@
++        agentInk = viewState.appearance.agentInk
+@@ -924,0 +930 @@
++        identityHasher.combine(agentInk)
+--- a/MacTerminalView.swift
++++ b/MacTerminalView.swift
+@@ -1384,0 +1385,12 @@
++        }
++    }
++
++    /// Display only. The terminal retains its original palette and cell data.
++    public var usesAgentInk: Bool {
++        get { agentInkMode != 0 }
++        set { agentInkMode = newValue ? 1 : 0 }
++    }
++    public var agentInkMode: UInt8 = 0 {
++        didSet {
++            guard agentInkMode != oldValue else { return }
++            colorsChanged()
+--- a/SnapshotTextBuilder.swift
++++ b/SnapshotTextBuilder.swift
+@@ -336,0 +337 @@
++        if context.agentInk & 4 != 0 && !flags.contains(.inverse) && foreground != background { background = AgentInk.codexBackground(background) }
+@@ -454 +454 @@
+-        guard case .trueColor(let red, let green, let blue) = color else {
++        guard case .trueColor(let r, let g, let b) = color else {
+@@ -458,0 +459 @@
++        let (red, green, blue) = context.agentInk != 0 ? AgentInk.project(r, g, b, mono: context.agentInk & 2 != 0) : (r, g, b)
+@@ -895,0 +896 @@
++        if context.agentInk & 4 != 0 && !flags.contains(.inverse) && foreground != background { background = AgentInk.codexBackground(background) }
+@@ -956,0 +958 @@
++            let (red, green, blue) = context.agentInk != 0 ? AgentInk.project(red, green, blue, mono: context.agentInk & 2 != 0) : (red, green, blue)
+@@ -1223,0 +1226 @@
++        let (red, green, blue) = context.agentInk != 0 ? AgentInk.project(red, green, blue, mono: context.agentInk & 2 != 0) : (red, green, blue)
+--- a/TerminalSnapshot.swift
++++ b/TerminalSnapshot.swift
+@@ -262 +262 @@
+-            ansiColors: ansiColors.map(TTColor.make(color:)),
++            ansiColors: appearance.agentInk != 0 ? ansiColors.map { AgentInk.native($0, mono: appearance.agentInk & 2 != 0) } : ansiColors.map(TTColor.make(color:)),
+--- a/FrameDriver.swift
++++ b/FrameDriver.swift
+@@ -537 +537,5 @@
+-    private func applyVisibilityPolicyOnMain() {
++    var coveredByHost = false {
++        didSet { if coveredByHost != oldValue { applyVisibilityPolicyOnMain() } }
++    }
++
++    private func applyVisibilityPolicyOnMain() {
+@@ -544 +548 @@
+-        let shouldSuspend = visibilitySuspensionEnabled && !visible
++        let shouldSuspend = coveredByHost || (visibilitySuspensionEnabled && !visible)
+--- a/MacTerminalView.swift
++++ b/MacTerminalView.swift
+@@ -1031,0 +1032 @@
++        if frameDriver?.coveredByHost == true { return }
+@@ -1925 +1926 @@
+-        if metalView != nil {
++        if frameDriver?.coveredByHost == true || metalView != nil {
+@@ -2503 +2504 @@
+-        if inLiveResize {
++        if inLiveResize && frameDriver?.coveredByHost != true {
+@@ -2507,0 +2509 @@
++        if frameDriver?.coveredByHost == true { return }
+@@ -2553 +2555 @@
+-    public override func becomeFirstResponder() -> Bool {
++    open override func becomeFirstResponder() -> Bool {
+@@ -2562 +2564 @@
+-    public override func resignFirstResponder() -> Bool {
++    open override func resignFirstResponder() -> Bool {
+@@ -2824 +2826 @@
+-    public override func performKeyEquivalent(with event: NSEvent) -> Bool {
++    open override func performKeyEquivalent(with event: NSEvent) -> Bool {
+@@ -2831 +2833 @@
+-    public override func keyDown(with event: NSEvent) {
++    open override func keyDown(with event: NSEvent) {
+@@ -2836 +2838 @@
+-    public override func keyUp(with event: NSEvent) {
++    open override func keyUp(with event: NSEvent) {
+@@ -2841 +2843 @@
+-    public override func doCommand(by selector: Selector) {
++    open override func doCommand(by selector: Selector) {
+@@ -4452 +4454 @@
+-    public override func mouseMoved(with event: NSEvent) {
++    open override func mouseMoved(with event: NSEvent) {
+--- a/Terminal.swift
++++ b/Terminal.swift
+@@ -1015,0 +1016 @@
++    var mouseUsesSGR: Bool { mouseProtocol == .sgr || mouseProtocol == .sgrPixel }

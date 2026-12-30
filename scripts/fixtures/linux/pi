@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+test -n "$NEKYIA_TEAM_SPEC"
+case "$*" in *--no-builtin-tools*--no-mcp*) ;; *) exit 2 ;; esac
+echo FIXTURE_PI
+{ busybox echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"spawn_agent","arguments":{"profile":"codex","title":"Linux fixture","task":"local fixture"}}}'
+  busybox echo '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"wait_for_team","arguments":{}}}'
+  cat
+} | "$NEKYIA_TEAM_HOST" stdio "$NEKYIA_TEAM_SPEC"

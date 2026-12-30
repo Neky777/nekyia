@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>art.nekyia.TerminalLab</string>
+    <key>CFBundleName</key><string>NEKYIA Terminal Lab</string>
+    <key>CFBundleDisplayName</key><string>NEKYIA Terminal Lab</string>
+    <key>CFBundleExecutable</key><string>NekyiaTerminalLab</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleIconFile</key><string>Lab.icns</string>
+    <key>CFBundleShortVersionString</key><string>0.2.0</string>
+    <key>CFBundleVersion</key><string>2</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSDocumentsFolderUsageDescription</key><string>Доступ к проектам, которые ты открываешь в терминале.</string>
+    <key>NSDownloadsFolderUsageDescription</key><string>Доступ к файлам, которые ты выбираешь для работы в терминале.</string>
+</dict>
+</plist>

@@ -1,0 +1,562 @@
+{
+  "ui_ms": {
+    "baseline": {
+      "canvasBusyDOM": [
+        122.888,
+        99.55,
+        102.062,
+        105.138,
+        99.869,
+        100.481,
+        101.021,
+        99.133,
+        102.086,
+        101.827,
+        101.122
+      ],
+      "canvasBusySync": [
+        42.67,
+        40.194,
+        41.829,
+        39.789,
+        41.151,
+        40.463,
+        41.776,
+        40.875,
+        41.823,
+        42.651,
+        41.821
+      ],
+      "canvasFirstDOM": [
+        283.04
+      ],
+      "canvasFirstSync": [
+        76.912
+      ],
+      "canvasReopenDOM": [
+        102.218,
+        101.988,
+        99.961,
+        102.928,
+        100.884,
+        101.076,
+        98.366,
+        101.126,
+        100.723,
+        99.975
+      ],
+      "canvasReopenSync": [
+        42.522,
+        42.3,
+        40.037,
+        43.821,
+        42.006,
+        40.933,
+        39.981,
+        42.268,
+        41.553,
+        41.243
+      ],
+      "navigateHidden": [
+        49.14,
+        48.014,
+        50.151,
+        49.856,
+        48.201,
+        51.734,
+        48.93,
+        48.871,
+        48.942,
+        50.122,
+        50.351,
+        50.685,
+        48.003,
+        51.108,
+        49.841,
+        52.44,
+        49.035,
+        49.524,
+        49.18,
+        50.371
+      ],
+      "navigateVisible": [
+        49.039,
+        52.153,
+        49.214,
+        50.545,
+        48.195,
+        48.632,
+        47.247,
+        52.111,
+        48.843,
+        51.4,
+        48.564,
+        50.467,
+        51.558,
+        51.058,
+        49.793,
+        50.888,
+        49.345,
+        49.015,
+        51.227,
+        51.082
+      ],
+      "panBurstJS": [
+        16,
+        15
+      ],
+      "settingsConstruct": [
+        129.386,
+        80.148,
+        75.823,
+        72.324,
+        78.353
+      ]
+    },
+    "current": {
+      "canvasBusyDOM": [
+        25.369,
+        26.953,
+        23.104,
+        22.105,
+        20.928,
+        31.38,
+        22.815,
+        24.887,
+        26.855,
+        27.178,
+        19.638
+      ],
+      "canvasBusySync": [
+        11.586,
+        10.801,
+        8.853,
+        9.273,
+        7.615,
+        12.386,
+        10.211,
+        10.279,
+        10.871,
+        9.719,
+        8.054
+      ],
+      "canvasFirstDOM": [
+        252.908
+      ],
+      "canvasFirstSync": [
+        33.802
+      ],
+      "canvasReopenDOM": [
+        25.932,
+        29.586,
+        28.513,
+        28.265,
+        21.927,
+        24.427,
+        30.373,
+        28.596,
+        22.344,
+        22.062
+      ],
+      "canvasReopenSync": [
+        8.886,
+        10.694,
+        11.521,
+        9.427,
+        8.826,
+        11.329,
+        10.005,
+        10.67,
+        9.613,
+        9.629
+      ],
+      "navigateHidden": [
+        7.865,
+        8.695,
+        7.854,
+        8.953,
+        7.485,
+        8.483,
+        7.318,
+        8.466,
+        7.625,
+        8.571,
+        7.362,
+        8.587,
+        6.504,
+        8.923,
+        6.732,
+        8.962,
+        6.635,
+        8.411,
+        7.5,
+        8.873
+      ],
+      "navigateVisible": [
+        8.255,
+        9.501,
+        9.288,
+        10.467,
+        8.262,
+        11.835,
+        9.267,
+        11.099,
+        8.068,
+        9.967,
+        7.968,
+        10.691,
+        9.333,
+        11.231,
+        9.044,
+        9.803,
+        9.176,
+        11.457,
+        8.755,
+        9.881
+      ],
+      "panBurstJS": [
+        0,
+        0
+      ],
+      "settingsConstruct": [
+        49.013,
+        41.822,
+        35.131,
+        35.903,
+        34.043
+      ]
+    }
+  },
+  "wheel_bursts": [
+    {
+      "version": 73,
+      "ms": [
+        16,
+        16,
+        17,
+        16,
+        16,
+        16,
+        16,
+        16
+      ],
+      "ops": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    {
+      "version": 80,
+      "ms": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ops": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 80,
+      "ms": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "ops": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "version": 73,
+      "ms": [
+        17,
+        15,
+        19,
+        16,
+        23,
+        17,
+        18,
+        17
+      ],
+      "ops": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ]
+    }
+  ],
+  "terminal": {
+    "versions": {
+      "baseline": [
+        "2.0.0-alpha.73",
+        "135"
+      ],
+      "current": [
+        "2.0.0-alpha.80",
+        "142"
+      ]
+    },
+    "archives": {
+      "baseline": "619a989d780c0e1026cfa61e16cc4d3ab4201019cdd4b4f028c64ec9a8c5a082",
+      "current": "619a989d780c0e1026cfa61e16cc4d3ab4201019cdd4b4f028c64ec9a8c5a082"
+    },
+    "summary": {
+      "quiet_1": {
+        "baseline": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            16.09,
+            31.242
+          ],
+          "mailbox_p50_p95_ms": [
+            0.423,
+            1.994
+          ],
+          "desktop_cpu_pct": 3.824,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.459,
+              2.035
+            ],
+            "drawable": [
+              0.511,
+              2.112
+            ],
+            "submission_returned": [
+              0.688,
+              2.396
+            ],
+            "gpu_end": [
+              1.248,
+              2.949
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 58.875
+        },
+        "current": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            14.171,
+            24.888
+          ],
+          "mailbox_p50_p95_ms": [
+            0.47,
+            2.683
+          ],
+          "desktop_cpu_pct": 4.066,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.501,
+              2.727
+            ],
+            "drawable": [
+              0.552,
+              2.776
+            ],
+            "submission_returned": [
+              0.738,
+              2.914
+            ],
+            "gpu_end": [
+              1.285,
+              3.965
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 58.633
+        }
+      },
+      "busy_10": {
+        "baseline": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            10.274,
+            27.819
+          ],
+          "mailbox_p50_p95_ms": [
+            0.352,
+            5.811
+          ],
+          "desktop_cpu_pct": 12.526,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.378,
+              5.85
+            ],
+            "drawable": [
+              0.795,
+              9.173
+            ],
+            "submission_returned": [
+              0.935,
+              9.335
+            ],
+            "gpu_end": [
+              1.458,
+              11.212
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 62.039,
+          "verified_updates": 5373,
+          "verified_hz_per_pty": 118.79,
+          "holder_cpu_ms_per_1000_updates": 57.61,
+          "holder_rss_mib": 20.297
+        },
+        "current": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            10.279,
+            19.074
+          ],
+          "mailbox_p50_p95_ms": [
+            0.415,
+            7.81
+          ],
+          "desktop_cpu_pct": 12.39,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.456,
+              7.832
+            ],
+            "drawable": [
+              1.019,
+              9.378
+            ],
+            "submission_returned": [
+              1.103,
+              9.528
+            ],
+            "gpu_end": [
+              1.759,
+              10.291
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 61.93,
+          "verified_updates": 5265,
+          "verified_hz_per_pty": 118.236,
+          "holder_cpu_ms_per_1000_updates": 57.69,
+          "holder_rss_mib": 20.25
+        }
+      },
+      "busy_20": {
+        "baseline": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            10.468,
+            27.668
+          ],
+          "mailbox_p50_p95_ms": [
+            0.215,
+            12.0
+          ],
+          "desktop_cpu_pct": 9.944,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.236,
+              12.039
+            ],
+            "drawable": [
+              0.846,
+              13.122
+            ],
+            "submission_returned": [
+              0.949,
+              13.269
+            ],
+            "gpu_end": [
+              1.474,
+              13.85
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 62.023,
+          "verified_updates": 11362,
+          "verified_hz_per_pty": 118.242,
+          "holder_cpu_ms_per_1000_updates": 46.271,
+          "holder_rss_mib": 42.727
+        },
+        "current": {
+          "samples": 72,
+          "dropped": 0,
+          "present_p50_p95_ms": [
+            10.765,
+            23.391
+          ],
+          "mailbox_p50_p95_ms": [
+            0.467,
+            13.361
+          ],
+          "desktop_cpu_pct": 10.547,
+          "since_key_p50_p95_ms": {
+            "draw": [
+              0.483,
+              13.386
+            ],
+            "drawable": [
+              1.427,
+              13.412
+            ],
+            "submission_returned": [
+              1.557,
+              13.49
+            ],
+            "gpu_end": [
+              2.11,
+              14.348
+            ]
+          },
+          "gpu_end_unavailable": 0,
+          "desktop_rss_mib": 61.977,
+          "verified_updates": 11077,
+          "verified_hz_per_pty": 115.666,
+          "holder_cpu_ms_per_1000_updates": 48.318,
+          "holder_rss_mib": 42.852
+        }
+      }
+    }
+  }
+}

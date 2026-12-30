@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a reproducible problem in the desktop, a CLI session or a project tool.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a disposable project. Omit tokens, prompts, client names and private paths.
+        For a sensitive finding, use [private reporting](https://github.com/Neky777/nekyia-feedback/security/advisories/new).
+  - type: input
+    id: build
+    attributes:
+      label: NEKYIA build and macOS version
+      placeholder: "Copy the version and build from About NEKYIA, then add the macOS version and chip."
+    validations:
+      required: true
+  - type: dropdown
+    id: project
+    attributes:
+      label: Where did this happen?
+      options:
+        - Local project
+        - Linux over SSH
+        - Paired station
+        - Welcome screen or app settings
+        - Multiple project types
+        - Unsure
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: CLI, version and access mode
+      description: Include the lead or worker role if this involved a team.
+      placeholder: "zsh, or Codex in Ask mode"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the focused pane, shortcuts and any reconnects.
+      placeholder: |
+        1. Open a new local folder.
+        2. Start a shell and pin it to My Desk.
+        3. Quit with ⌘Q and reopen the app.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Mention how often it occurs and whether any process or unsaved work was lost.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional evidence
+      description: Attach a sanitized screenshot or a short excerpt from a reviewed diagnostic report.

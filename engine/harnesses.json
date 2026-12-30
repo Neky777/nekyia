@@ -1,0 +1,12 @@
+[
+  {"kind":"zsh","worker":false,"remote":true,"lead":[],"standby":false,"managedExtensions":false},
+  {"kind":"codex","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":true,"managedExtensions":true},
+  {"kind":"pi","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":true,"managedExtensions":true},
+  {"kind":"opencode","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":true,"managedExtensions":true},
+  {"kind":"agy","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":false,"managedExtensions":true},
+  {"kind":"claude","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":true,"managedExtensions":true},
+  {"kind":"cursor","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":false,"managedExtensions":true},
+  {"kind":"devin","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":false,"managedExtensions":false},
+  {"kind":"agentastic","worker":true,"remote":true,"lead":["coordinate","develop"],"standby":true,"managedExtensions":false},
+  {"kind":"daimon","worker":true,"remote":false,"lead":["coordinate","develop"],"standby":false,"managedExtensions":false}
+]

@@ -1,0 +1,2 @@
+# Preserve the fixed-width cells in the terminal mark.
+Resources/Syzygy/Terminal/Syzygy.txt whitespace=-blank-at-eol,-blank-at-eof

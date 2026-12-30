@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>NEKYIA · Overview</title>
+<style><!--css--></style>
+</head>
+<body data-entry="__entry__">
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs><!--symbols--></defs></svg>
+<header>
+  <div class="wordmark"><img src="data:image/png;base64,__silver__" alt="">NEKYIA</div>
+  <span class="sep">/</span><span id="pageTitle"></span>
+  <div class="tools">
+    <button id="personalize" class="quiet"></button>
+    <button id="reset" class="quiet"></button>
+    <span class="vline"></span>
+    <div id="lang"><button lang="en" id="en" aria-label="English">EN</button><button lang="ru" id="ru" aria-label="Русский">RU</button></div>
+  </div>
+</header>
+<main id="dashboard">
+  <section class="intro">
+    <div class="headline">
+      <div class="date" id="date"></div>
+      <h1><button id="hello"></button></h1>
+      <p id="summary"></p>
+    </div>
+    <div class="sky" aria-hidden="true"></div>
+  </section>
+  <div class="columns">
+    <div>
+      <section id="brief" aria-labelledby="briefTitle" hidden>
+        <div class="heading"><h2 id="briefTitle"></h2><span id="briefRange" class="count"></span></div>
+        <div id="briefBody"></div>
+      </section>
+      <section aria-labelledby="attentionTitle">
+        <div class="heading"><h2 id="attentionTitle"></h2><span id="count" class="count"></span></div>
+        <div id="attention"></div>
+      </section>
+      <section id="projects" aria-labelledby="projectsTitle">
+        <div class="heading">
+          <h2 id="projectsTitle"></h2>
+          <div class="searchbox"><input id="search" type="search" spellcheck="false" hidden>
+            <button class="quiet" id="find"></button>
+          </div>
+        </div>
+        <div id="rows"></div>
+      </section>
+    </div>
+    <section id="activity" aria-labelledby="activityTitle">
+      <div class="heading">
+        <h2 id="activityTitle"></h2>
+        <label class="range"><span id="rangeName"></span><svg class="icon"><use href="#i-down"/></svg>
+          <select id="range"><option value="shift"></option><option value="day"></option><option value="week"></option></select>
+        </label>
+      </div>
+      <div id="recap" hidden>
+        <div id="states" role="group"></div>
+        <p id="reported" hidden></p>
+      </div>
+      <div id="events"></div>
+    </section>
+  </div>
+</main>
+<main id="welcome" hidden>
+  <div id="profile" role="form" aria-labelledby="question">
+    <div class="sky" aria-hidden="true"></div>
+    <p class="date" id="welcomeLabel"></p>
+    <h1 id="question"></h1>
+    <input autocomplete="off" id="name" maxlength="32" dir="auto" spellcheck="false">
+    <div class="actions">
+      <button type="button" class="quiet" id="skip"></button>
+      <button class="primary" type="button" id="submit"></button>
+    </div>
+  </div>
+</main>
+<dialog aria-labelledby="dialogTitle" id="modal"><div id="content"></div></dialog>
+<div role="status" aria-live="polite" class="sr" id="status"></div>
+<script><!--script--></script>
+</body>
+</html>

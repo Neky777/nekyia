@@ -1,0 +1,27 @@
+.build/
+.swiftpm/
+.DS_Store
+DerivedData/
+*.xcuserstate
+build/
+engine/target/
+
+/NEKYIA-02-Syzygy.zip
+
+# Local builds, signing material and developer overrides
+*.dmg
+*.nekyiaupdate
+*.ed25519
+*.p8
+*.p12
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pem
+*.pfx
+*.key
+*.provisionprofile
+*.mobileprovision
+node_modules/
